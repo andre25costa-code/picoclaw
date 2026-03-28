@@ -841,6 +841,15 @@ func LoadConfig(path string) (*Config, error) {
 		return nil, err
 	}
 
+	// Expand environment variables in model_list fields.
+	// The caarlos0/env library cannot resolve env tags inside slice elements,
+	// so we post-process api_key and api_base with os.ExpandEnv to allow
+	// values like "${OPENROUTER_API_KEY}" in config.json.
+	for i := range cfg.ModelList {
+		cfg.ModelList[i].APIKey = os.ExpandEnv(cfg.ModelList[i].APIKey)
+		cfg.ModelList[i].APIBase = os.ExpandEnv(cfg.ModelList[i].APIBase)
+	}
+
 	// Migrate legacy channel config fields to new unified structures
 	cfg.migrateChannelConfigs()
 
